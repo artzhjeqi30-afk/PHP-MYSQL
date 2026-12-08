@@ -1,17 +1,13 @@
 <?php
+include "db.php";
 
-include_once ('db.php');
-
-$id = $_GET['id'];
-
-$sql = "DELETE FROM players WHERE id=:id";
-
-$getUser = $conn->prepare($sql);
-
-$getUser->bindParam(':id', $id);
-
-$getUser->execute();
+if (isset($_GET['id'])) {
+    $id = (int) $_GET['id'];
+    $stmt = mysqli_prepare($connection, "DELETE FROM players WHERE id=?");
+    mysqli_stmt_bind_param($stmt, "i", $id);
+    mysqli_stmt_execute($stmt);
+}
 
 header("Location: index.php");
-
+exit;
 ?>

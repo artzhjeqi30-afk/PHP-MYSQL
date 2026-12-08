@@ -1,93 +1,46 @@
 <?php
-require 'config.php';
-
-$sql = "SELECT * FROM players";
-$query = $conn->prepare($sql);
-$query->execute();
-$players = $query->fetchAll(PDO::FETCH_ASSOC);
+include "db.php";
+$result = mysqli_query($connection, "SELECT * FROM players ORDER BY id DESC");
 ?>
-
-
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
     <meta charset="UTF-8">
     <title>Football Players</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="box">
+    <h1>Football Players</h1>
+    <a class="btn" href="add.php">+ Add Player</a>
 
-<style>
-    body {
-        background-color: #f4f6f9;
-        margin 30px;
-    }
-
-    h1{
-        color : #1e293b;
-        text-align: center;
-    }
-
-    table{
-        width: 100%;
-        border-collapse: collapse;
-        background-color: white;
-        margin-top: 25px;
-        border-radius: 10px;
-    }
-
-    th{
-        background-color: #166534;
-        color: white;
-        padding: 10px;
-        text-align: left;
-    }
-
-    td{
-        padding: 10px;
-        border-bottom: 1px solid #e5e7eb;
-    }
-
-    a{
-        color: #2563eb;
-        text-decoration: none;
-    }
-
-    a:hover{
-        text-decoration: underline;
-    }
-
-</style>
-
-<h1>Football Players</h1>
-
-<a href="add.php">Add New Player</a>
-
-<table border="2">
-    <tr>
-        <th>ID</th>
-        <th>Name</th>
-        <th>Surname</th>
-        <th>Team</th>
-        <th>Position</th>
-        <th>Nationality</th>
-        <th>Age</th>
-    </tr>
-    <?php foreach ($players as $player): ?>
-    <tr>
-        <td><?php echo htmlspecialchars($player['id']); ?></td>
-        <td><?php echo htmlspecialchars($player['name']); ?></td>
-        <td><?php echo htmlspecialchars($player['surname']); ?></td>
-        <td><?php echo htmlspecialchars($player['team']); ?></td>
-        <td><?php echo htmlspecialchars($player['position']); ?></td>
-        <td><?php echo htmlspecialchars($player['nationality']); ?></td>
-        <td><?php echo htmlspecialchars($player['age']); ?></td>
-        <td>
-            <a href="edit.php?id=<?php echo $player['id']; ?>">Edit</a>
-            <a href="delete.php?id=<?php echo $player['id']; ?>" onclick="return confirm('Are you sure you want to delete this player?');">Delete</a>
-        </td>
-    </tr>
-    <?php endforeach; ?>
-</table>
-
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Position</th>
+            <th>Team</th>
+            <th>Age</th>
+            <th>Actions</th>
+        </tr>
+        <?php if (mysqli_num_rows($result) > 0): ?>
+            <?php while ($row = mysqli_fetch_assoc($result)): ?>
+            <tr>
+                <td><?= $row['id'] ?></td>
+                <td><?= htmlspecialchars($row['name']) ?></td>
+                <td><?= htmlspecialchars($row['position']) ?></td>
+                <td><?= htmlspecialchars($row['team']) ?></td>
+                <td><?= $row['age'] ?></td>
+                <td>
+                    <a class="edit" href="edit.php?id=<?= $row['id'] ?>">Edit</a> |
+                    <a class="delete" href="delete.php?id=<?= $row['id'] ?>" onclick="return confirm('Delete this player?')">Delete</a>
+                </td>
+            </tr>
+            <?php endwhile; ?>
+        <?php else: ?>
+            <tr><td colspan="6">No players yet.</td></tr>
+        <?php endif; ?>
+    </table>
+</div>
 </body>
 </html>
